@@ -1,0 +1,133 @@
+Simplest call for the AI Models API
+
+from dotenv import load_dotenv
+This will load the function that can load the .env file (you need such a function because the Python does not automatically load .env files. You must explicitly load them using load_dotenv()load_dotenv(override=True)
+This will load the .env file and ensure that any variable in the .env file will override the same variables in a different location on the computer if they exist 
+
+import os
+openai_api_key = os.getenv('OPENAI_API_KEY')
+if openai_api_key:
+    print(f"OpenAI API Key exists and begins {openai_api_key[:8]}")
+else:
+    print("OpenAI API Key not set - please head to the troubleshooting guide in the setup folder")
+    
+We need the os library in order to read the API in the .env file through the getenv function
+The rest of the code just tells you something if there is an error 
+
+
+from openai import OpenAI
+This creates a client object that will be used to send requests to OpenAI’s API. The client automatically includes your API key in each request to authenticate you and allow access to the OpenAI endpoints.
+
+messages = [{"role": "user", "content": "What is 2+2?"}]
+This is the prompt that you are sending the role is user which means that the user will be giving the message and the content is the query you are sending to the LLM
+
+response = openai.chat.completions.create(
+    model="GPT-5 nano",
+    messages=messages
+)
+print(response.choices[0].message.content)
+
+Here you will get the value of the request that you are sending to the LLM, and it returns in the form of a JSON which is a dictionary in python
+
+So we have to specify the location of the actual answer in the dictionary (which is the print statement in the end
+
+To display the answer in Markdown format you need to use the following code
+
+
+answer = response.choices[0].message.content
+from IPython.display import Markdown, display
+display(Markdown(answer))
+
+
+Calling other models
+
+
+Reading the environment variables  and assigning a variable name to them
+openai_api_key = os.getenv('OPENAI_API_KEY')
+anthropic_api_key = os.getenv('ANTHROPIC_API_KEY')
+google_api_key = os.getenv('GOOGLE_API_KEY')
+deepseek_api_key = os.getenv('DEEPSEEK_API_KEY')
+groq_api_key = os.getenv('GROQ_API_KEY')
+
+Again the general form of an input to the LLMs:
+
+groq = OpenAI(api_key=groq_api_key, base_url="https://api.groq.com/openai/v1")
+model_name = "llama-3.3-70b-versatile"
+response = groq.chat.completions.create(model=model_name, messages=messages)
+answer = response.choices[0].message.content
+display(Markdown(answer))
+competitors.append(model_name)
+answers.append(answer)
+
+
+Generate a question using gpt-4o 
+
+openai = OpenAI()
+response = openai.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=messages,
+)
+question = response.choices[0].message.content
+print(question)
+
+This is for making a competition that is made between the
+ompetitors = []
+answers = []
+messages = [{"role": "user", "content": question}]
+
+OpenAI's Model:
+model_name = "gpt-4o-mini"
+response = openai.chat.completions.create(model=model_name, messages=messages)
+answer = response.choices[0].message.content
+display(Markdown(answer))
+competitors.append(model_name)
+answers.append(answer)
+
+
+Anthropic:
+model_name = "claude-3-7-sonnet-latest"
+claude = Anthropic()
+response = claude.messages.create(model=model_name, messages=messages, max_tokens=1000)
+answer = response.content[0].text
+display(Markdown(answer))
+competitors.append(model_name)
+answers.append(answer)
+
+Gemini:
+gemini = OpenAI(api_key=google_api_key, base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
+model_name = "gemini-2.0-flash"
+response = gemini.chat.completions.create(model=model_name, messages=messages)
+answer = response.choices[0].message.content
+display(Markdown(answer))
+competitors.append(model_name)
+answers.append(answer)
+
+DeepSeek:
+deepseek = OpenAI(api_key=deepseek_api_key, base_url="https://api.deepseek.com/v1")
+model_name = "deepseek-chat"
+response = deepseek.chat.completions.create(model=model_name, messages=messages)
+answer = response.choices[0].message.content
+display(Markdown(answer))
+competitors.append(model_name)
+answers.append(answer)
+
+Groq:
+groq = OpenAI(api_key=groq_api_key, base_url="https://api.groq.com/openai/v1")
+model_name = "llama-3.3-70b-versatile"
+response = groq.chat.completions.create(model=model_name, messages=messages)
+answer = response.choices[0].message.content
+display(Markdown(answer))
+competitors.append(model_name)
+answers.append(answer)
+
+
+In other words the general form is this 
+[company name]_api_key (this is not a must but a good practice)= os.getenv('[COMPANY NAME]_API_KEY')
+For the message that you need to pass on:
+Message = [{"role": "user", "content": "[the prompt that you want to pass to the LLM]"}]
+[Model] = OpenAI(api_key=[company name]_api_key, base_url="[base url]")
+model_name = "[the name of the model that you are using (usually taken from the company of the model)]"
+response = [model name].chat.completions.create(model=model_name, messages=messages)
+answer = response.choices[0].message.content
+display(Markdown(answer)) [this is just a preference, in general markdown looks much better but make sure to import the library, but you could use print]
+
